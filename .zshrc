@@ -99,3 +99,5 @@ if [ -f '/Users/dario/google-cloud-sdk/path.zsh.inc' ]; then . '/Users/dario/goo
 
 # The next line enables shell command completion for gcloud.
 if [ -f '/Users/dario/google-cloud-sdk/completion.zsh.inc' ]; then . '/Users/dario/google-cloud-sdk/completion.zsh.inc'; fi
+
+export PATH="/Users/dario/.pixi/bin:$PATH"
