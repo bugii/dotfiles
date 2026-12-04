@@ -46,13 +46,11 @@ local function build_relay_args(relay_binary, root_dir)
   return args
 end
 
-local function build_relay_command(relay_binary, root_dir) return build_relay_args(relay_binary, root_dir) end
-
 vim.lsp.config.relay_lsp = {
   cmd = function(dispatchers, config)
     local root_dir = config.root_dir
     local relay_binary = get_relay_binary_path(root_dir)
-    return vim.lsp.rpc.start(build_relay_command(relay_binary, root_dir), dispatchers)
+    return vim.lsp.rpc.start(build_relay_args(relay_binary, root_dir), dispatchers)
   end,
   filetypes = { "typescript", "typescriptreact", "graphql" },
   root_dir = function(bufnr, on_dir)

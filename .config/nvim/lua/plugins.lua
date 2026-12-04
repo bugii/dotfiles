@@ -2,6 +2,7 @@ vim.pack.add({
   "https://github.com/nvim-neotest/nvim-nio",
   "https://github.com/nvim-lua/plenary.nvim",
   "https://github.com/nvim-treesitter/nvim-treesitter",
+  -- only provides the textobjects queries used by mini.ai's treesitter specs
   "https://github.com/nvim-treesitter/nvim-treesitter-textobjects",
   "https://github.com/neovim/nvim-lspconfig",
   "https://github.com/nvim-lualine/lualine.nvim",
@@ -16,13 +17,14 @@ vim.pack.add({
   "https://github.com/nvim-mini/mini.hipatterns",
   "https://github.com/nvim-mini/mini.files",
   "https://github.com/nvim-mini/mini.bufremove",
-  -- "https://github.com/nvim-mini/mini.notify",
+  "https://github.com/nvim-mini/mini.ai",
   { src = "https://github.com/saghen/blink.cmp", version = vim.version.range("1.*") },
-  "https://github.com/sindrets/diffview.nvim",
+  "https://github.com/esmuellert/codediff.nvim",
+  "https://github.com/nickjvandyke/opencode.nvim",
   "https://github.com/folke/flash.nvim",
   "https://github.com/tpope/vim-fugitive",
-  "https://github.com/williamboman/mason.nvim",
-  "https://github.com/williamboman/mason-lspconfig.nvim",
+  "https://github.com/mason-org/mason.nvim",
+  "https://github.com/mason-org/mason-lspconfig.nvim",
   "https://github.com/WhoIsSethDaniel/mason-tool-installer.nvim",
   "https://github.com/stevearc/conform.nvim",
   "https://github.com/davidmh/mdx.nvim",
@@ -97,98 +99,21 @@ vim.api.nvim_create_autocmd("PackChanged", {
   end,
 })
 
--- Treesitter Text objects ------------------------------------------------------------------------------
-require("nvim-treesitter-textobjects").setup({
-  select = {
-    enable = true,
-    lookahead = true,
+-- Mini.ai (a/i textobjects incl. next/last variants, e.g. `cina`, `daLf`)
+local ts_spec = require("mini.ai").gen_spec.treesitter
+require("mini.ai").setup({
+  n_lines = 500,
+  -- `al`/`il` are taken by the loop textobject below
+  mappings = { around_last = "aL", inside_last = "iL" },
+  custom_textobjects = {
+    ["="] = ts_spec({ a = "@assignment.outer", i = "@assignment.inner" }),
+    a = ts_spec({ a = "@parameter.outer", i = "@parameter.inner" }),
+    l = ts_spec({ a = "@loop.outer", i = "@loop.inner" }),
+    f = ts_spec({ a = "@call.outer", i = "@call.inner" }),
+    m = ts_spec({ a = "@function.outer", i = "@function.inner" }),
+    c = ts_spec({ a = "@class.outer", i = "@class.inner" }),
   },
 })
-
-vim.keymap.set(
-  "o",
-  "a=",
-  function() require("nvim-treesitter-textobjects.select").select_textobject("@assignment.outer", "textobjects") end,
-  { desc = "Select outer part of an assignment" }
-)
-vim.keymap.set(
-  "o",
-  "i=",
-  function() require("nvim-treesitter-textobjects.select").select_textobject("@assignment.inner", "textobjects") end,
-  { desc = "Select inner part of an assignment" }
-)
-vim.keymap.set(
-  "o",
-  "l=",
-  function() require("nvim-treesitter-textobjects.select").select_textobject("@assignment.lhs", "textobjects") end,
-  { desc = "Select left hand side of an assignment" }
-)
-vim.keymap.set(
-  "o",
-  "r=",
-  function() require("nvim-treesitter-textobjects.select").select_textobject("@assignment.rhs", "textobjects") end,
-  { desc = "Select right hand side of an assignment" }
-)
-vim.keymap.set(
-  "o",
-  "aa",
-  function() require("nvim-treesitter-textobjects.select").select_textobject("@parameter.outer", "textobjects") end,
-  { desc = "Select outer part of a parameter/argument" }
-)
-vim.keymap.set(
-  "o",
-  "ia",
-  function() require("nvim-treesitter-textobjects.select").select_textobject("@parameter.inner", "textobjects") end,
-  { desc = "Select inner part of a parameter/argument" }
-)
-vim.keymap.set(
-  "o",
-  "al",
-  function() require("nvim-treesitter-textobjects.select").select_textobject("@loop.outer", "textobjects") end,
-  { desc = "Select outer part of a loop" }
-)
-vim.keymap.set(
-  "o",
-  "il",
-  function() require("nvim-treesitter-textobjects.select").select_textobject("@loop.inner", "textobjects") end,
-  { desc = "Select inner part of a loop" }
-)
-vim.keymap.set(
-  "o",
-  "af",
-  function() require("nvim-treesitter-textobjects.select").select_textobject("@call.outer", "textobjects") end,
-  { desc = "Select outer part of a function call" }
-)
-vim.keymap.set(
-  "o",
-  "if",
-  function() require("nvim-treesitter-textobjects.select").select_textobject("@call.inner", "textobjects") end,
-  { desc = "Select inner part of a function call" }
-)
-vim.keymap.set(
-  "o",
-  "am",
-  function() require("nvim-treesitter-textobjects.select").select_textobject("@function.outer", "textobjects") end,
-  { desc = "Select outer part of a method/function definition" }
-)
-vim.keymap.set(
-  "o",
-  "im",
-  function() require("nvim-treesitter-textobjects.select").select_textobject("@function.inner", "textobjects") end,
-  { desc = "Select inner part of a method/function definition" }
-)
-vim.keymap.set(
-  "o",
-  "ac",
-  function() require("nvim-treesitter-textobjects.select").select_textobject("@class.outer", "textobjects") end,
-  { desc = "Select outer part of a class" }
-)
-vim.keymap.set(
-  "o",
-  "ic",
-  function() require("nvim-treesitter-textobjects.select").select_textobject("@class.inner", "textobjects") end,
-  { desc = "Select inner part of a class" }
-)
 
 -- Lspconfig
 vim.api.nvim_create_autocmd("LspAttach", {
@@ -219,6 +144,33 @@ vim.api.nvim_create_autocmd("LspAttach", {
 })
 
 -- Lualine -------------------------------------------------------------------------------------------
+local function debug_mode_active() return require("debugmaster.debug.mode").is_active() end
+
+local function hl_color(name, attr)
+  local color = vim.api.nvim_get_hl(0, { name = name, link = false })[attr]
+  return color and string.format("#%06x", color)
+end
+
+local debug_mode_component = {
+  "mode",
+  fmt = function(mode) return debug_mode_active() and "DEBUG" or mode end,
+  color = function()
+    if not debug_mode_active() then return nil end
+    return { fg = hl_color("Normal", "bg"), bg = hl_color("DiagnosticError", "fg"), gui = "bold" }
+  end,
+}
+
+local debug_session_component = {
+  function() return "DAP: " .. require("dap").status() end,
+  cond = function() return package.loaded["dap"] and require("dap").session() ~= nil end,
+  color = function() return { fg = hl_color("DiagnosticError", "fg") } end,
+}
+
+vim.api.nvim_create_autocmd("User", {
+  pattern = "DebugModeChanged",
+  callback = function() require("lualine").refresh() end,
+})
+
 require("lualine").setup({
   options = {
     theme = "auto",
@@ -227,14 +179,21 @@ require("lualine").setup({
     section_separators = { left = "", right = "" },
   },
   sections = {
-    lualine_a = { "mode" },
+    lualine_a = { debug_mode_component },
     lualine_b = {
       "branch",
-      { "diff", diff_color = { added = "DiffAdd", modified = "DiffChange", removed = "DiffDelete" } },
+      {
+        "diff",
+        diff_color = { added = "DiffAdd", modified = "DiffChange", removed = "DiffDelete" },
+        source = function()
+          local summary = vim.b.minidiff_summary
+          return summary and { added = summary.add, modified = summary.change, removed = summary.delete }
+        end,
+      },
       "diagnostics",
     },
     lualine_c = { { "filename", path = 1 } },
-    lualine_x = { "filetype" },
+    lualine_x = { debug_session_component, "filetype" },
     lualine_y = { "progress" },
     lualine_z = { "location" },
   },
@@ -258,6 +217,7 @@ require("blink.cmp").setup({
     default = { "lsp", "path", "snippets", "buffer", "lazydev" },
     per_filetype = {
       sql = { "snippets", "dadbod", "buffer" },
+      opencode_ask = { "lsp", "buffer" },
     },
     providers = {
       dadbod = { name = "Dadbod", module = "vim_dadbod_completion.blink" },
@@ -311,14 +271,7 @@ vim.keymap.set("n", "-", function() MiniFiles.open(vim.api.nvim_buf_get_name(0))
 
 local MiniBufremove = require("mini.bufremove")
 MiniBufremove.setup()
-vim.keymap.set("n", "<C-x>", function() MiniBufremove.delete() end, { desc = "Open Files" })
-
--- require("mini.notify").setup({
---   lsp_progress = {
---     -- some lsps (roslyn for ex) do not seem to properly work
---     enable = false,
---   },
--- })
+vim.keymap.set("n", "<C-x>", function() MiniBufremove.delete() end, { desc = "Delete buffer" })
 
 -- Flash
 vim.keymap.set({ "n", "x", "o" }, "<CR>", function()
@@ -345,13 +298,11 @@ require("mason").setup({
 })
 
 require("mason-lspconfig").setup({
-  automatic_enable = {
-    exclude = { "mdx_analyzer" },
-  },
   ensure_installed = {
     "tsc",
     "lua_ls",
     "pyright",
+    "ruff",
     "bashls",
     "cssls",
     "emmet_ls",
@@ -362,28 +313,45 @@ require("mason-lspconfig").setup({
     "typos_lsp",
     "yamlls",
     "mdx_analyzer",
-    -- "graphql",
-    -- "eslint",
     "oxlint",
   },
 })
 
 require("mason-tool-installer").setup({
   ensure_installed = {
-    -- formatters
-    -- "prettierd",
     "stylua",
-    -- "black",
     "csharpier",
-    -- linters
-    -- "eslint_d",
-    -- "pylint",
-    -- lsps
-    -- find all versions here: https://github.com/Crashdummyy/roslynLanguageServer
-    -- { "roslyn", version = "5.3.0-2.25571.4" },
+    -- pin versions from https://github.com/Crashdummyy/roslynLanguageServer if needed
     "roslyn",
     "oxfmt",
   },
+})
+
+local function find_project_executable(root, name)
+  for _, env_bin in ipairs({ ".pixi/envs/default/bin", ".venv/bin" }) do
+    local executable = vim.fs.joinpath(root, env_bin, name)
+    if vim.uv.fs_stat(executable) then return executable end
+  end
+end
+
+vim.lsp.config("pyright", {
+  root_markers = {
+    { "pyproject.toml", "pyrightconfig.json", "setup.py", "setup.cfg", "requirements.txt", "Pipfile" },
+    ".git",
+  },
+  on_init = function(client)
+    local python = find_project_executable(client.root_dir or vim.fn.getcwd(), "python")
+    if not python then return end
+    client.settings = vim.tbl_deep_extend("force", client.settings or {}, { python = { pythonPath = python } })
+    client:notify("workspace/didChangeConfiguration", { settings = client.settings })
+  end,
+})
+
+vim.lsp.config("ruff", {
+  cmd = function(dispatchers, config)
+    local ruff = find_project_executable(config.root_dir or vim.fn.getcwd(), "ruff") or "ruff"
+    return vim.lsp.rpc.start({ ruff, "server" }, dispatchers)
+  end,
 })
 
 vim.lsp.config("mdx_analyzer", {
@@ -394,13 +362,14 @@ vim.lsp.config("mdx_analyzer", {
   },
 })
 
-vim.lsp.enable("mdx_analyzer")
-
 -- Dadbod ---------------------------------------------------------------------------------------------------------
 
 vim.keymap.set("n", "<leader>b", function() vim.cmd("DBUIToggle") end, { desc = "Toggle DBUI" })
 
 -- Conform -----------------------------------------------------------------------------------------------------------
+local project_ruff =
+  require("conform.util").find_executable({ ".pixi/envs/default/bin/ruff", ".venv/bin/ruff" }, "ruff")
+
 local conform = require("conform")
 conform.setup({
   formatters_by_ft = {
@@ -409,7 +378,7 @@ conform.setup({
     typescript = { "oxfmt" },
     javascriptreact = { "oxfmt" },
     typescriptreact = { "oxfmt" },
-    python = { "black" },
+    python = { "ruff_organize_imports", "ruff_format" },
     css = { "oxfmt" },
     html = { "oxfmt" },
     json = { "oxfmt" },
@@ -427,19 +396,8 @@ conform.setup({
       -- in order to respect the locally installed installation (using dotnet tools)
       cwd = require("conform.util").root_file(".config"),
     },
-    black = {
-      command = require("conform.util").find_executable({ ".venv/bin/black" }, "black"),
-      args = {
-        "--stdin-filename",
-        "$FILENAME",
-        "--quiet",
-        "-",
-      },
-      cwd = require("conform.util").root_file({
-        -- https://black.readthedocs.io/en/stable/usage_and_configuration/the_basics.html#configuration-via-a-file
-        "pyproject.toml",
-      }),
-    },
+    ruff_format = { command = project_ruff },
+    ruff_organize_imports = { command = project_ruff },
   },
 
   format_after_save = function(bufnr)
@@ -451,10 +409,10 @@ conform.setup({
 
 vim.keymap.set(
   { "n", "v" },
-  "<leader>f",
+  "<leader>cf",
   function()
     conform.format({
-      lsp_fallback = true,
+      lsp_format = "fallback",
       timeout_ms = 1000,
     })
   end,
@@ -498,13 +456,32 @@ require("snacks").setup({
   scratch = {},
   image = {},
   gitbrowse = {},
-  picker = {},
+  picker = {
+    win = {
+      input = {
+        keys = {
+          ["<c-o>"] = { "opencode_send", mode = { "n", "i" } },
+        },
+      },
+    },
+    actions = {
+      opencode_send = function(picker)
+        local items = vim.tbl_map(
+          function(item)
+            return item.file and require("opencode").format({ path = item.file, from = item.pos, to = item.end_pos })
+              or item.text
+          end,
+          picker:selected({ fallback = true })
+        )
+        require("opencode").prompt(table.concat(items, ", ") .. " ")
+      end,
+    },
+  },
   input = {},
   quickfile = {},
   gh = {},
 })
 
-vim.keymap.set("n", "<leader>b", function() vim.cmd("DBUIToggle") end, { desc = "Toggle DBUI" })
 vim.keymap.set("n", "<leader>.", function() Snacks.scratch() end, { desc = "Toggle Scratch Buffer" })
 vim.keymap.set(
   "n",
@@ -553,13 +530,7 @@ vim.keymap.set("n", "<leader>gf", function() Snacks.picker.git_log_file() end, {
 vim.keymap.set(
   { "n", "x" },
   "<leader>fw",
-  function()
-    Snacks.picker.grep_word({
-      opts = {
-        hidden = true,
-      },
-    })
-  end,
+  function() Snacks.picker.grep_word({ hidden = true }) end,
   { desc = "Find Word" }
 )
 vim.keymap.set("n", "<leader>fib", function() Snacks.picker.lines() end, { desc = "Buffer Lines" })
@@ -603,17 +574,72 @@ vim.keymap.set("n", "<leader>p", function()
   end
 end, { desc = "Toggle live preview (browser)" })
 
+-- CodeDiff ------------------------------------------------------------------------
+vim.keymap.set("n", "<leader>gd", "<cmd>CodeDiff<CR>", { desc = "CodeDiff (working tree)" })
+vim.keymap.set("n", "<leader>gh", "<cmd>CodeDiff history %<CR>", { desc = "CodeDiff file history" })
+vim.keymap.set("x", "<leader>gh", ":CodeDiff history<CR>", { desc = "CodeDiff selection history" })
+
+-- OpenCode ------------------------------------------------------------------------
+local opencode_cmd = "opencode"
+local opencode_terminal_opts = { win = { position = "right", enter = false } }
+
+vim.g.opencode_opts = {
+  server = {
+    start = function() require("snacks.terminal").open(opencode_cmd, opencode_terminal_opts) end,
+  },
+}
+
+vim.keymap.set(
+  { "n", "x" },
+  "<leader>oa",
+  function() require("opencode").ask("@this: ") end,
+  { desc = "OpenCode: ask" }
+)
+vim.keymap.set({ "n", "x" }, "<leader>os", function() require("opencode").select() end, { desc = "OpenCode: select" })
+vim.keymap.set(
+  "n",
+  "<leader>ot",
+  function() require("snacks.terminal").toggle(opencode_cmd, opencode_terminal_opts) end,
+  { desc = "OpenCode: toggle terminal" }
+)
+vim.keymap.set(
+  { "n", "x" },
+  "<leader>og",
+  function() return require("opencode").operator("@this") end,
+  { expr = true, desc = "OpenCode: send range" }
+)
+vim.keymap.set(
+  "n",
+  "<leader>ogg",
+  function() return require("opencode").operator("@this") .. "_" end,
+  { expr = true, desc = "OpenCode: send line" }
+)
+
 -- Grug-far ------------------------------------------------------------------------
 vim.keymap.set("n", "<leader>sr", ":GrugFar <CR>", { desc = "Search and Replace" })
 
 -- Neotest -------------------------------------------------------------------------
 local neotest = require("neotest")
 
+-- neotest parses in a `-u NONE` child nvim that lacks nvim-treesitter's filetype -> parser mappings
+local neotest_subprocess = require("neotest.lib.subprocess")
+local neotest_subprocess_init = neotest_subprocess.init
+neotest_subprocess.init = function()
+  neotest_subprocess_init()
+  if neotest_subprocess.enabled() then
+    neotest_subprocess.request(
+      "nvim_exec_lua",
+      "vim.treesitter.language.register('tsx', 'typescriptreact') "
+        .. "vim.treesitter.language.register('javascript', 'javascriptreact')",
+      {}
+    )
+  end
+end
+
 neotest.setup({
   adapters = {
     require("neotest-vitest"),
     require("neotest-vstest"),
-    -- require("neotest-dotnet"),
   },
 })
 
@@ -639,16 +665,16 @@ vim.keymap.set(
 -- DAP --------------------------------------------------------------------------------
 
 local dm = require("debugmaster")
--- make sure you don't have any other keymaps that starts with "<leader>d" to avoid delay
--- Alternative keybindings to "<leader>d" could be: "<leader>m", "<leader>;"
-vim.keymap.set({ "n", "v" }, "<leader>d", dm.mode.toggle, { nowait = true })
--- If you want to disable debug mode in addition to leader+d using the Escape key:
--- vim.keymap.set("n", "<Esc>", dm.mode.disable)
--- This might be unwanted if you already use Esc for ":noh"
+-- no other <leader>d* keymaps allowed, they would delay this one
+vim.keymap.set({ "n", "v" }, "<leader>d", dm.mode.toggle, { nowait = true, desc = "Debug mode" })
 vim.keymap.set("t", "<C-\\>", "<C-\\><C-n>", { desc = "Exit terminal mode" })
 
-dm.plugins.osv_integration.enabled = true -- needed if you want to debug neovim lua code
 local dap = require("dap")
+
+-- launch.json is JSONC (trailing commas, comments), which vim.json.decode can't parse
+require("dap.ext.vscode").json_decode = function(str, opts)
+  return vim.json.decode(require("plenary.json").json_strip_comments(str), opts)
+end
 
 -- Configure your debug adapters here
 -- https://github.com/mfussenegger/nvim-dap/wiki/Debug-Adapter-installation
@@ -692,13 +718,65 @@ dap.adapters.netcoredbg = {
   args = { "--interpreter=vscode" },
 }
 
+-- returns the build output binary and its project dir from a process command line, allowing spaces in the path
+local function parse_dotnet_build_output(cmd)
+  local segment = cmd:find("/bin/[%w_]*/?Debug/") or cmd:find("/bin/[%w_]*/?Release/")
+  if not segment then return nil end
+  -- the path starts at the last " /" before the build segment (or at the start for apphost executables)
+  local start = 1
+  for pos in cmd:sub(1, segment - 1):gmatch("() /") do
+    start = pos + 1
+  end
+  local project_dir = cmd:sub(start, segment - 1)
+  return project_dir .. cmd:match("^%S*", segment), project_dir
+end
+
+local function pick_dotnet_process()
+  local cwd = vim.fn.getcwd()
+  local candidates = {}
+
+  for _, proc in ipairs(require("dap.utils").get_processes()) do
+    local cmd = proc.name
+    local binary, project_dir = parse_dotnet_build_output(cmd)
+    if binary and not cmd:find("/dotnet/sdk/", 1, true) then
+      table.insert(candidates, {
+        pid = proc.pid,
+        app = vim.fs.basename(binary):gsub("%.dll$", ""),
+        build = binary:match("/(%a+/net[%w%.]+)/") or "",
+        local_project = vim.startswith(binary, cwd .. "/"),
+        project_dir = project_dir,
+      })
+    end
+  end
+
+  if #candidates == 0 then
+    vim.notify("No running .NET app found, showing all processes", vim.log.levels.WARN)
+    return require("dap.utils").pick_process()
+  end
+  if #candidates == 1 then return candidates[1].pid end
+
+  table.sort(candidates, function(a, b)
+    if a.local_project ~= b.local_project then return a.local_project end
+    return a.app < b.app
+  end)
+
+  local label = function(c)
+    local location = c.local_project and "" or "  " .. vim.fn.fnamemodify(c.project_dir, ":~")
+    return string.format("%-7d %-35s %-18s%s", c.pid, c.app, c.build, location)
+  end
+  local co, is_main = coroutine.running()
+  local pick = (co and not is_main) and require("dap.ui").pick_one or require("dap.ui").pick_one_sync
+  local choice = pick(candidates, "Attach to .NET process: ", label)
+  return choice and choice.pid or dap.ABORT
+end
+
 dap.configurations.cs = dap.configurations.cs or {}
 
 table.insert(dap.configurations.cs, {
   type = "netcoredbg",
   name = "Attach",
   request = "attach",
-  processId = require("dap.utils").pick_process,
+  processId = pick_dotnet_process,
 })
 
 local set_exception_breakpoints = require("nvim-dap-exception-breakpoints")
