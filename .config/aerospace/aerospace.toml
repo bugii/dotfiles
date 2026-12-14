@@ -1,10 +1,8 @@
-# You can use it to add commands that run after login to macOS user session.
-# 'start-at-login' needs to be 'true' for 'after-login-command' to work
-# Available commands: https://nikitabobko.github.io/AeroSpace/commands
-after-login-command = []
+# Config version for compatibility and deprecations
+# See: https://nikitabobko.github.io/AeroSpace/guide#config-version
+config-version = 2
 
 # You can use it to add commands that run after AeroSpace startup.
-# 'after-startup-command' is run after 'after-login-command'
 # Available commands : https://nikitabobko.github.io/AeroSpace/commands
 after-startup-command = [
   'exec-and-forget borders active_color=0xffc6a0f6 inactive_color=0xff1e1e2e width=4.0',
@@ -40,6 +38,11 @@ key-mapping.preset = 'qwerty'
 # See https://nikitabobko.github.io/AeroSpace/commands#move-mouse
 # Fallback value (if you omit the key): on-focused-monitor-changed = []
 on-focused-monitor-changed = ['move-mouse monitor-lazy-center']
+
+# List of workspaces that should stay alive even when they contain no windows,
+# even when they are invisible.
+# This config option is only available since 'config-version = 2'
+persistent-workspaces = ['c', 'b', 'f', 't', 'p', 'm', 'n', 'y', 'r', 'd']
 
 
 # Gaps between windows (inner-*) and between monitor edges (outer-*).
@@ -191,73 +194,73 @@ alt-shift-l = ['join-with right', 'mode main']
 
 
 [[on-window-detected]]
-if.app-id = 'com.1password.1password'
+if = 'test %{app-bundle-id} = com.1password.1password'
 run = ['layout floating']
 
 [[on-window-detected]]
-if.app-id = 'net.kovidgoyal.kitty'
+if = 'test %{app-bundle-id} = net.kovidgoyal.kitty'
 run = ['move-node-to-workspace c']
 
 [[on-window-detected]]
-if.app-id = 'com.mitchellh.ghostty'
+if = 'test %{app-bundle-id} = com.mitchellh.ghostty'
 run = ['move-node-to-workspace c']
 
 [[on-window-detected]]
-if.app-id = 'com.github.wez.wezterm'
+if = 'test %{app-bundle-id} = com.github.wez.wezterm'
 run = ['move-node-to-workspace c']
 
 [[on-window-detected]]
-if.app-id = 'org.mozilla.firefox'
+if = 'test %{app-bundle-id} = org.mozilla.firefox'
 run = ['move-node-to-workspace b']
 
 [[on-window-detected]]
-if.app-id = 'com.google.Chrome'
+if = 'test %{app-bundle-id} = com.google.Chrome'
 run = ['move-node-to-workspace b']
 
 [[on-window-detected]]
-if.app-id = 'company.thebrowser.Browser'
+if = 'test %{app-bundle-id} = company.thebrowser.Browser'
 run = ['move-node-to-workspace b']
 
 [[on-window-detected]]
-if.app-id = 'app.zen-browser.zen'
+if = 'test %{app-bundle-id} = app.zen-browser.zen'
 run = ['move-node-to-workspace b']
 
 [[on-window-detected]]
-if.app-id = 'com.microsoft.teams2'
+if = 'test %{app-bundle-id} = com.microsoft.teams2'
 run = ['move-node-to-workspace t']
 
 [[on-window-detected]]
-if.app-id = 'com.microsoft.Outlook'
+if = 'test %{app-bundle-id} = com.microsoft.Outlook'
 run = ['move-node-to-workspace m']
 
 [[on-window-detected]]
-if.app-id = 'com.apple.mail'
+if = 'test %{app-bundle-id} = com.apple.mail'
 run = ['move-node-to-workspace m']
 
 [[on-window-detected]]
-if.app-id = 'net.whatsapp.WhatsApp'
+if = 'test %{app-bundle-id} = net.whatsapp.WhatsApp'
 run = ['move-node-to-workspace p']
 
 [[on-window-detected]]
-if.app-id = 'com.spotify.client'
+if = 'test %{app-bundle-id} = com.spotify.client'
 run = ['move-node-to-workspace p']
 
 [[on-window-detected]]
-if.app-id = 'com.apple.iCal'
+if = 'test %{app-bundle-id} = com.apple.iCal'
 run = ['move-node-to-workspace p']
 
 [[on-window-detected]]
-if.app-id = 'com.apple.Notes'
+if = 'test %{app-bundle-id} = com.apple.Notes'
 run = ['move-node-to-workspace n']
 
 [[on-window-detected]]
-if.app-id = 'com.apple.Safari'
+if = 'test %{app-bundle-id} = com.apple.Safari'
 run = ['move-node-to-workspace y']
 
 [[on-window-detected]]
-if.app-id = 'com.jetbrains.rider'
+if = 'test %{app-bundle-id} = com.jetbrains.rider'
 run = ['move-node-to-workspace r']
 
 [[on-window-detected]]
-if.app-id = 'com.mongodb.compass'
+if = 'test %{app-bundle-id} = com.mongodb.compass'
 run = ['move-node-to-workspace d']

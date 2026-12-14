@@ -101,3 +101,4 @@ if [ -f '/Users/dario/google-cloud-sdk/path.zsh.inc' ]; then . '/Users/dario/goo
 if [ -f '/Users/dario/google-cloud-sdk/completion.zsh.inc' ]; then . '/Users/dario/google-cloud-sdk/completion.zsh.inc'; fi
 
 export PATH="/Users/dario/.pixi/bin:$PATH"
+export PATH="/Users/dario/.dotnetup:$PATH"

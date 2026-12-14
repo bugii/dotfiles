@@ -1,27 +1,31 @@
 {
   "$schema": "https://opencode.ai/config.json",
-  "autoupdate": true,
+  "update": "notify",
   "plugins": ["opencode-claude-auth@latest"],
   "mcp": {
-    "datadog": {
-      "type": "remote",
-      "url": "https://mcp.datadoghq.eu/v1/mcp",
-      "enabled": true,
-      "oauth": {}
-    },
-    "atlassian": {
-      "type": "remote",
-      "url": "https://mcp.atlassian.com/v1/mcp",
-      "enabled": true,
-      "oauth": {}
+    "servers": {
+      "datadog": {
+        "type": "remote",
+        "url": "https://mcp.datadoghq.eu/v1/mcp"
+      },
+      "atlassian": {
+        "type": "remote",
+        "url": "https://mcp.atlassian.com/v2/mcp"
+      }
     }
   },
-  "tools": {
-    "atlassian_*": false,
-    "atlassian_get*": true,
-    "atlassian_search*": true,
-    "atlassian_fetch": true,
-    "atlassian_lookupJiraAccountId": true,
-    "atlassian_atlassianUserInfo": true
-  }
+  "permissions": [
+    { "action": "atlassian_*", "resource": "*", "effect": "deny" },
+    { "action": "atlassian_get*", "resource": "*", "effect": "allow" },
+    { "action": "atlassian_search*", "resource": "*", "effect": "allow" },
+    { "action": "atlassian_fetch", "resource": "*", "effect": "allow" },
+    { "action": "atlassian_lookupJiraAccountId", "resource": "*", "effect": "allow" },
+    { "action": "atlassian_atlassianUserInfo", "resource": "*", "effect": "allow" },
+    { "action": "skill", "resource": "docs", "effect": "deny" },
+    { "action": "skill", "resource": "docx", "effect": "deny" },
+    { "action": "skill", "resource": "pptx", "effect": "deny" },
+    { "action": "skill", "resource": "xlsx", "effect": "deny" },
+    { "action": "skill", "resource": "pdf", "effect": "deny" },
+    { "action": "skill", "resource": "google-workspace", "effect": "deny" }
+  ]
 }
