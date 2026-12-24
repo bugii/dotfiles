@@ -5,9 +5,10 @@
 -- samples the highlight groups.
 vim.pack.add({ "https://github.com/projekt0n/github-nvim-theme" })
 
--- Neovim detects the terminal background via OSC 11 and sets 'background' after
--- startup. github-nvim-theme ships the two variants as separate colorschemes and
--- has no switching of its own, so map 'background' onto them here.
+-- Neovim detects the terminal background via OSC 11 before user config runs and
+-- keeps listening for runtime changes. github-nvim-theme ships the two variants
+-- as separate colorschemes and has no switching of its own, so map 'background'
+-- onto them: once at load, then on every later change via OptionSet.
 local applying = false
 
 local function apply_theme()

@@ -81,7 +81,11 @@ for _, lang in ipairs(languages) do
     table.insert(filetypes, ft)
   end
 end
-local ts_start = function(ev) vim.treesitter.start(ev.buf) end
+local ts_start = function(ev)
+  vim.treesitter.start(ev.buf)
+  vim.wo[0][0].foldexpr = "v:lua.vim.treesitter.foldexpr()"
+  vim.wo[0][0].foldmethod = "expr"
+end
 
 vim.api.nvim_create_autocmd("FileType", {
   pattern = filetypes,
@@ -140,6 +144,15 @@ vim.api.nvim_create_autocmd("LspAttach", {
     )
     vim.keymap.set("n", "<leader>rn", vim.lsp.buf.rename, { buffer = ev.buf, desc = "rename" })
     vim.keymap.set({ "n", "v" }, "<leader>ca", vim.lsp.buf.code_action, { buffer = ev.buf, desc = "code action" })
+
+    -- Prefer LSP folds over tree-sitter ones when the server provides them
+    local client = vim.lsp.get_client_by_id(ev.data.client_id)
+    if client and client:supports_method("textDocument/foldingRange") then
+      for _, win in ipairs(vim.fn.win_findbuf(ev.buf)) do
+        vim.wo[win][0].foldexpr = "v:lua.vim.lsp.foldexpr()"
+        vim.wo[win][0].foldmethod = "expr"
+      end
+    end
   end,
 })
 

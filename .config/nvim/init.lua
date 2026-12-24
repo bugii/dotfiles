@@ -12,6 +12,7 @@ vim.opt.pumheight = 10 -- Make popup menu smaller
 vim.opt.winborder = "single" -- Use border in floating windows
 vim.opt.relativenumber = true
 vim.opt.scrolloff = 10
+vim.opt.scrolloffpad = 1 -- Keep cursor centered at end of file too
 vim.opt.inccommand = "split"
 vim.opt.wrap = true -- mini.basics turns this off
 
@@ -25,20 +26,18 @@ vim.opt.cursorlineopt = "screenline,number" -- Show cursor line per screen line
 -- Folding ====================================================================
 -- Folds (see `:h fold-commands`, `:h zM`, `:h zR`, `:h zA`, `:h zj`)
 vim.opt.foldlevel = 10 -- Fold nothing by default; set to 0 or 1 to fold
-vim.opt.foldmethod = "indent" -- Fold based on indent level
+vim.opt.foldmethod = "indent" -- Fallback; tree-sitter buffers use foldexpr (see plugins.lua)
 vim.opt.foldnestmax = 10 -- Limit number of fold levels
 vim.opt.foldtext = "" -- Show text under fold with its highlighting
 
 --- testing ui2
-vim.opt.messagesopt = "hit-enter,history:500,progress:c,maxheight:50,timeout:4000"
+vim.opt.messagesopt = "hit-enter,history:500,progress:c,maxheight:50,timeout:4000,pager:<CR>"
 require("vim._core.ui2").enable({
   enable = true, -- Whether to enable or disable the UI.
   msg = { -- Options related to the message module.
-    ---@type 'cmd'|'msg' Default message target, either in the
-    ---cmdline or in a separate ephemeral message window.
     ---@type string|table<string, 'cmd'|'msg'|'pager'> Default message target
-    ---or table mapping |ui-messages| kinds and triggers to a target.
-    targets = "cmd",
+    ---or table mapping |ui-messages| kinds, triggers and IDs to a target.
+    targets = { default = "cmd", progress = "msg" },
     dialog = { -- Options related to dialog window.
       height = 0.5, -- Maximum height.
     },
