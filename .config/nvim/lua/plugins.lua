@@ -446,10 +446,10 @@ vim.keymap.set("n", "<C-h>", smartsplits.move_cursor_left, { desc = "Navigate le
 vim.keymap.set("n", "<C-j>", smartsplits.move_cursor_down, { desc = "Navigate down" })
 vim.keymap.set("n", "<C-k>", smartsplits.move_cursor_up, { desc = "Navigate up" })
 vim.keymap.set("n", "<C-l>", smartsplits.move_cursor_right, { desc = "Navigate right" })
-vim.keymap.set("n", "<M-h>", smartsplits.resize_left, { desc = "Resize left" })
-vim.keymap.set("n", "<M-j>", smartsplits.resize_down, { desc = "Resize down" })
-vim.keymap.set("n", "<M-k>", smartsplits.resize_up, { desc = "Resize up" })
-vim.keymap.set("n", "<M-l>", smartsplits.resize_right, { desc = "Resize right" })
+vim.keymap.set("n", "<S-Left>", smartsplits.resize_left, { desc = "Resize left" })
+vim.keymap.set("n", "<S-Down>", smartsplits.resize_down, { desc = "Resize down" })
+vim.keymap.set("n", "<S-Up>", smartsplits.resize_up, { desc = "Resize up" })
+vim.keymap.set("n", "<S-Right>", smartsplits.resize_right, { desc = "Resize right" })
 
 -- Snacks
 require("snacks").setup({

@@ -50,7 +50,7 @@ navigate_workspace_down = ["down", "ctrl+n"]
 # chord is forwarded into the pane, otherwise herdr's pane focus moves — and with no
 # neighbour in that direction the key falls back through to the app (shell ctrl+l).
 #
-# alt+hjkl is deliberately unbound here: the keys reach the pane, where nvim's
+# shift+arrows are deliberately unbound here: the keys reach the pane, where nvim's
 # smart-splits mappings resize the split and cross into herdr's panes at the edge.
 [[keys.command]]
 key = "ctrl+h"
