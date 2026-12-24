@@ -594,7 +594,18 @@ vim.keymap.set("x", "<leader>gh", ":CodeDiff history<CR>", { desc = "CodeDiff se
 
 -- OpenCode ------------------------------------------------------------------------
 local opencode_cmd = "opencode"
-local opencode_terminal_opts = { win = { position = "right", enter = false } }
+local opencode_terminal_opts = {
+  win = {
+    position = "right",
+    enter = false,
+    keys = {
+      nav_left = { "<C-h>", function() smartsplits.move_cursor_left() end, mode = "t", desc = "Navigate left" },
+      nav_down = { "<C-j>", function() smartsplits.move_cursor_down() end, mode = "t", desc = "Navigate down" },
+      nav_up = { "<C-k>", function() smartsplits.move_cursor_up() end, mode = "t", desc = "Navigate up" },
+      nav_right = { "<C-l>", function() smartsplits.move_cursor_right() end, mode = "t", desc = "Navigate right" },
+    },
+  },
+}
 
 vim.g.opencode_opts = {
   server = {

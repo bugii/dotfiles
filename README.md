@@ -168,6 +168,12 @@ Inside a picker:
 | `<leader>og`  | n, x | Send range (operator)      |
 | `<leader>ogg` | n    | Send line                  |
 
+Inside the OpenCode terminal:
+
+| Key           | Mode | Action                                 |
+| ------------- | ---- | -------------------------------------- |
+| `<C-h/j/k/l>` | t    | Move to split left / down / up / right |
+
 #### Tests
 
 | Key          | Mode | Action              |
